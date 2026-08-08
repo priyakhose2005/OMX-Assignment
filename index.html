@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StyleHub - Cloth Store</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== NAVIGATION BAR ===== -->
+  <header class="navbar">
+    <div class="logo">Style<span>Hub</span></div>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#" class="nav-item active" data-page="home">Home</a>
+      <a href="#" class="nav-item" data-page="about">About</a>
+      <a href="#" class="nav-item" data-page="contact">Contact Us</a>
+      <a href="#" class="nav-item" data-page="cart">Cart <span id="cartCount">(0)</span></a>
+    </nav>
+
+    <button class="menu-btn" id="menuBtn">☰</button>
+  </header>
+
+  <!-- ===== HOME PAGE ===== -->
+  <section id="home" class="page active-page">
+
+    <div class="hero">
+      <h1>New Season Collection</h1>
+      <p>Simple, comfortable and affordable clothing for everyone.</p>
+    </div>
+
+    <div class="products-header">
+      <h2>Our Products</h2>
+      <select id="sortSelect">
+        <option value="default">Sort By</option>
+        <option value="lowToHigh">Price: Low to High</option>
+        <option value="highToLow">Price: High to Low</option>
+        <option value="nameAZ">Name: A to Z</option>
+      </select>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <!-- Products are added here by the script below -->
+    </div>
+
+  </section>
+
+  <!-- ===== ABOUT PAGE ===== -->
+  <section id="about" class="page">
+    <div class="page-content">
+      <h2>About Us</h2>
+      <p>
+        StyleHub is a small online cloth store started with one simple idea -
+        good quality clothes should not be expensive. We sell shirts, t-shirts,
+        jeans and jackets for men and women.
+      </p>
+      <p>
+        Our team personally checks every product before it is listed on the
+        website, so you always get good quality material and stitching.
+      </p>
+      <p>
+        Thank you for shopping with us!
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT PAGE ===== -->
+  <section id="contact" class="page">
+    <div class="page-content">
+      <h2>Contact Us</h2>
+      <p>Have a question? Fill the form below and we will get back to you.</p>
+
+      <form id="contactForm">
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+
+        <label for="message">Message</label>
+        <textarea id="message" rows="4" placeholder="Write your message" required></textarea>
+
+        <button type="submit">Send Message</button>
+      </form>
+
+      <div class="contact-info">
+        <p>📍 Pune, Maharashtra, India</p>
+        <p>📞 +91 98765 43210</p>
+        <p>✉️ support@stylehub.com</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CART PAGE ===== -->
+  <section id="cart" class="page">
+    <div class="page-content">
+      <h2>Your Cart</h2>
+      <div id="cartItems">
+        <!-- Cart items are added here by the script below -->
+      </div>
+      <h3 id="cartTotal"></h3>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 StyleHub. All rights reserved.</p>
+  </footer>
+
+<script>
+// ===== PRODUCT DATA =====
+// You can add more products here, just follow the same format
+const products = [
+  { id: 1, name: "Blue Denim Jacket", price: 1499, img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&auto=format&fit=crop&q=70" },
+  { id: 2, name: "White Cotton Shirt", price: 799,  img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=400&auto=format&fit=crop&q=70" },
+  { id: 3, name: "Black T-Shirt", price: 499,  img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&auto=format&fit=crop&q=70" },
+  { id: 4, name: "Grey Hoodie", price: 1299, img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&auto=format&fit=crop&q=70" },
+  { id: 5, name: "Blue Jeans", price: 1199, img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400&auto=format&fit=crop&q=70" },
+  { id: 6, name: "Red Casual Shirt", price: 899,  img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&auto=format&fit=crop&q=70" },
+  { id: 7, name: "Green Jacket", price: 1699, img: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=400&auto=format&fit=crop&q=70" },
+  { id: 8, name: "Yellow T-Shirt", price: 549,  img: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400&auto=format&fit=crop&q=70" },
+];
+
+// Cart items are stored in this array
+let cart = [];
+
+// ===== NAVIGATION LOGIC =====
+const navItems = document.querySelectorAll(".nav-item");
+const pages = document.querySelectorAll(".page");
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+navItems.forEach(item => {
+  item.addEventListener("click", function (e) {
+    e.preventDefault();
+
+    // remove active class from all links and add to clicked one
+    navItems.forEach(nav => nav.classList.remove("active"));
+    this.classList.add("active");
+
+    // hide all pages, then show the selected page
+    const pageId = this.getAttribute("data-page");
+    pages.forEach(page => page.classList.remove("active-page"));
+    document.getElementById(pageId).classList.add("active-page");
+
+    // close mobile menu after clicking a link
+    navLinks.classList.remove("show");
+  });
+});
+
+// hamburger menu button for mobile view
+menuBtn.addEventListener("click", function () {
+  navLinks.classList.toggle("show");
+});
+
+// ===== DISPLAY PRODUCTS =====
+function displayProducts(list) {
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = ""; // clear old products first
+
+  list.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    card.innerHTML = `
+      <img src="${product.img}" alt="${product.name}">
+      <h3>${product.name}</h3>
+      <p>₹${product.price}</p>
+      <button onclick="addToCart(${product.id})">Add to Cart</button>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+// show all products when page loads
+displayProducts(products);
+
+// ===== SORTING LOGIC =====
+const sortSelect = document.getElementById("sortSelect");
+
+sortSelect.addEventListener("change", function () {
+  let sortedList = [...products]; // copy of original array
+
+  if (this.value === "lowToHigh") {
+    sortedList.sort((a, b) => a.price - b.price);
+  } else if (this.value === "highToLow") {
+    sortedList.sort((a, b) => b.price - a.price);
+  } else if (this.value === "nameAZ") {
+    sortedList.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  displayProducts(sortedList);
+});
+
+// ===== CART LOGIC =====
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  cart.push(product);
+  updateCart();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCart();
+}
+
+function updateCart() {
+  const cartItemsDiv = document.getElementById("cartItems");
+  const cartTotal = document.getElementById("cartTotal");
+  const cartCount = document.getElementById("cartCount");
+
+  cartItemsDiv.innerHTML = "";
+
+  if (cart.length === 0) {
+    cartItemsDiv.innerHTML = "<p>Your cart is empty.</p>";
+  }
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <span>${item.name} - ₹${item.price}</span>
+      <button onclick="removeFromCart(${index})">Remove</button>
+    `;
+    cartItemsDiv.appendChild(div);
+  });
+
+  cartTotal.textContent = cart.length > 0 ? `Total: ₹${total}` : "";
+  cartCount.textContent = `(${cart.length})`;
+}
+
+// ===== CONTACT FORM =====
+const contactForm = document.getElementById("contactForm");
+
+contactForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  alert("Thank you! Your message has been sent.");
+  contactForm.reset();
+});
+</script>
+
+</body>
+</html>
